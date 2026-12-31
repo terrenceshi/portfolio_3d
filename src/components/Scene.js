@@ -11,12 +11,12 @@ import * as THREE from 'three'
 // import { BlendFunction } from 'postprocessing'
 // import { Stats } from "@react-three/drei";
 
-function Scene({sceneNumber, thumbnailsLoaded, screenSize, setCanvasLoaded, audioPlaying}) {
+function Scene({sceneNumber, galleryReady, screenSize, setCanvasLoaded, audioPlaying}) {
     function RotatingBox({position, rotation, color}) {
         const box = useRef()
         const { invalidate } = useThree()
         useFrame(({ clock }) => {
-            if(!thumbnailsLoaded && sceneNumber === 2){
+            if(!galleryReady && sceneNumber === 2){
                 box.current.rotation.x = clock.getElapsedTime();
                 invalidate();
             }
@@ -34,7 +34,7 @@ function Scene({sceneNumber, thumbnailsLoaded, screenSize, setCanvasLoaded, audi
         const bloomRef = useRef()
 
         useFrame(({ state }) => {
-            if(sceneNumber === 2 && !thumbnailsLoaded){
+            if(sceneNumber === 2 && !galleryReady){
                 bloomRef.current.intensity = 0.15;
             } else {
                 bloomRef.current.intensity = 1;
@@ -82,7 +82,7 @@ function Scene({sceneNumber, thumbnailsLoaded, screenSize, setCanvasLoaded, audi
 
             <LightsAndCamera 
                 sceneNumber = {sceneNumber} 
-                thumbnailsLoaded = {thumbnailsLoaded} 
+                galleryReady = {galleryReady} 
                 screenSize = {screenSize}
                 audioPlaying={audioPlaying}
             />

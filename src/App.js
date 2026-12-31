@@ -50,7 +50,7 @@ function getWindowDimensions() {
 
 function App() {
   const [ sceneNumber, setSceneNumber ] = useState(0); //0 = landing, 1 = about, 2 = art, 3 = CS, 4 = music
-  const [ thumbnailsLoaded, setThumbnailsLoaded ] = useState(false);
+  const [ galleryReady, setGalleryReady ] = useState(false);
   const [ screenSize, setScreenSize ] = useState('md');
   const [ canvasLoaded, setCanvasLoaded ] = useState(false);
   const [ atTop, setAtTop ] = useState(true);
@@ -101,7 +101,7 @@ function App() {
 
             <Scene 
               sceneNumber = {sceneNumber}
-              thumbnailsLoaded = {thumbnailsLoaded}
+              galleryReady = {galleryReady}
               screenSize = {screenSize}
               setCanvasLoaded = {setCanvasLoaded}
               audioPlaying={audioPlaying}
@@ -131,8 +131,8 @@ function App() {
                 <Route path="/About" element={<About setSceneNumber={setSceneNumber}/>} />
                 <Route path="/Art" element={
                   <Art 
-                    thumbnailsLoaded = {thumbnailsLoaded}
-                    setThumbnailsLoaded = {setThumbnailsLoaded} 
+                    galleryReady = {galleryReady}
+                    setGalleryReady = {setGalleryReady} 
                     setSceneNumber={setSceneNumber}
                     screenSize = {screenSize}
                     windowDimensions = {windowDimensions}
@@ -152,11 +152,11 @@ function App() {
             <Box sx = {{
               display: 'flex',
               pb: 10,
-              opacity: sceneNumber === 4 || (sceneNumber === 2 && thumbnailsLoaded) || (sceneNumber === 3 && windowDimensions.height < 650) ? 0 : 1,
+              opacity: sceneNumber === 4 || (sceneNumber === 2 && galleryReady) || (sceneNumber === 3 && windowDimensions.height < 650) ? 0 : 1,
               transition: "opacity 900ms",
               position: "absolute",
               bottom: 0,
-              zIndex: sceneNumber === 4 || (sceneNumber === 2 && thumbnailsLoaded) || (sceneNumber === 3 && windowDimensions.height < 650) ? 0 : 1001,
+              zIndex: sceneNumber === 4 || (sceneNumber === 2 && galleryReady) || (sceneNumber === 3 && windowDimensions.height < 650) ? 0 : 1001,
               width: "100vw",
               flexDirection: "column",
               alignItems: "center"

@@ -40,7 +40,7 @@ function isCloseColor(color1, color2, threshold){
     }
 }
 
-function LightsAndCamera({sceneNumber, thumbnailsLoaded, screenSize, audioPlaying}){
+function LightsAndCamera({sceneNumber, galleryReady, screenSize, audioPlaying}){
     const homeVec = new THREE.Vector3();
     const aboutVec = new THREE.Vector3();
     const artVec = new THREE.Vector3();
@@ -118,7 +118,7 @@ function LightsAndCamera({sceneNumber, thumbnailsLoaded, screenSize, audioPlayin
         }
 
         // Modify Art Camera depending on if pictures are loaded
-        if (thumbnailsLoaded){
+        if (galleryReady){
             artVec.set(50,0.25,5);
         }
 

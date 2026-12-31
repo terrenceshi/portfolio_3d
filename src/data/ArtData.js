@@ -121,6 +121,7 @@ const ArtData = [
         "title": "3D Head",
         "year": "2021",
         "description": "I needed to get some practice modeling, rigging, and skinning the human face. This additionally helped my knowledge of anatomy. I chose Rami Malek as my base, as I had recently seen 'No Time to Die', and he is handsome.",
+        "thumbnail": require("../assets/art/modelface/transformation_thumbnail.jpg"), // the gif is 24 MB, so only load it in the dialog
         "images":
                 [
                     require("../assets/art/modelface/transformation.gif"), 

@@ -6,9 +6,7 @@ import Footer from "../components/Footer.js"
 import Box from '@mui/material/Box';
 import Fade from '@mui/material/Fade';
 
-var thumbnailLoadLst = new Array(ArtData.length).fill(0);
-
-function Art({thumbnailsLoaded, setThumbnailsLoaded, setSceneNumber, screenSize, windowDimensions}) {
+function Art({galleryReady, setGalleryReady, setSceneNumber, screenSize, windowDimensions}) {
   const artDataChunks = ArtData.reduce((resultArray, item, index) => { 
     const chunkIndex = Math.floor(index/3)
   
@@ -24,19 +22,19 @@ function Art({thumbnailsLoaded, setThumbnailsLoaded, setSceneNumber, screenSize,
   const gridGap = {lg: 3, md: 2, sm: 1, xs: 3};
 
   useEffect(() => {
-    setThumbnailsLoaded(false);
+    setGalleryReady(false);
     setSceneNumber(2);
   }, []);
 
   return (
     <Fade 
-      in={thumbnailsLoaded}
+      in={galleryReady}
       timeout={{ enter: 1500 }}
       style={{ transitionDelay: '2000ms' }}
     >
       <Box>
         <Box sx = {{
-          display: thumbnailsLoaded ? 'flex': 'none', 
+          display: galleryReady ? 'flex': 'none', 
           flexDirection: "column", 
           gap: gridGap,
           pt: "12.5vh",
@@ -54,10 +52,8 @@ function Art({thumbnailsLoaded, setThumbnailsLoaded, setSceneNumber, screenSize,
               {lst.map((dict, rowIdx)=> (
                 <ArtBox 
                   key = {rowIdx}
-                  idx = {chunkIdx * 3 + rowIdx}
                   artDict = {dict} 
-                  setThumbnailsLoaded = {setThumbnailsLoaded}
-                  thumbnailLoadLst = {thumbnailLoadLst}
+                  setGalleryReady = {setGalleryReady}
                   windowDimensions = {windowDimensions}
                 />
               ))}

@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import ArtData from '../data/ArtData.js';
-
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
@@ -23,7 +21,8 @@ function objectMap(object, mapFn) {
     }, {})
 }
 
-const ArtBox = ({ artDict, idx, setThumbnailsLoaded, thumbnailLoadLst, windowDimensions }) => {
+const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
+    const [thumbnailLoaded, setThumbnailLoaded] = useState(false);
     const [artLoaded, setArtLoaded] = useState(false);
     const [open, setOpen] = useState(false);
     const [sliderX, setSliderX] = useState(0);
@@ -39,33 +38,42 @@ const ArtBox = ({ artDict, idx, setThumbnailsLoaded, thumbnailLoadLst, windowDim
 
     const dialogImgSize = {lg: calcWidth(0.7), md: calcWidth(0.55), sm: calcWidth(0.55), xs: calcWidth(0.4)};
 
+    const thumbnailSize = {lg: 300, md: 250, sm: 190, xs: 320};
+
+    // The gallery opens as soon as one thumbnail is done, and the rest fade in as they arrive.
+    // Errors count as done, so a broken image can't keep the gallery hidden.
+    function handleThumbnailDone() {
+        setThumbnailLoaded(true);
+        setGalleryReady(true);
+    }
+
     return (
-        <Box sx = {{display: "flex"}}>
+        <Box sx = {{display: "flex", position: "relative"}}>
+            {!thumbnailLoaded && 
+                <Skeleton 
+                    variant="rectangular" 
+                    sx = {{position: "absolute", width: thumbnailSize, height: thumbnailSize}}
+                />
+            }
+
             <MuiImg 
-                src={artDict.images[0]} 
+                src={artDict.thumbnail || artDict.images[0]} 
                 alt = {artDict.title} 
                 sx = {{
-                    width: {lg: 300, md: 250, sm: 190, xs: 320},
-                    height: {lg: 300, md: 250, sm: 190, xs: 320},
+                    width: thumbnailSize,
+                    height: thumbnailSize,
                     objectFit: 'cover',
                     cursor: "pointer",
+                    opacity: thumbnailLoaded ? 1 : 0,
+                    transition: "opacity 0.5s",
                     "&:hover": {
                         filter: "brightness(50%)",
                         transition: "all 0.35s ease"
                     }
                 }}
                 onClick={() => {setSliderX(0); setArtLoaded(false); setOpen(true)}}
-                onLoad={() => {
-                    thumbnailLoadLst[idx] = 1;
-
-                    var sum = thumbnailLoadLst.reduce((accumulator, currentValue) => {
-                        return accumulator + currentValue
-                    },0);
-
-                    if(sum >= ArtData.length){
-                        setThumbnailsLoaded(true);
-                    }
-                }}
+                onLoad={handleThumbnailDone}
+                onError={handleThumbnailDone}
             />
 
             <Dialog

@@ -40,6 +40,12 @@ function isCloseColor(color1, color2, threshold){
     }
 }
 
+// Converts a "move this fraction of the way per frame at 60 fps" speed to the time that actually passed,
+// so animations take equally long at any frame rate.
+function lerpAlpha(speed, seconds){
+    return 1 - Math.pow(1 - speed, seconds * 60);
+}
+
 function LightsAndCamera({sceneNumber, galleryReady, screenSize, audioPlaying}){
     const homeVec = new THREE.Vector3();
     const aboutVec = new THREE.Vector3();
@@ -75,8 +81,22 @@ function LightsAndCamera({sceneNumber, galleryReady, screenSize, audioPlaying}){
     const stopLerpThreshold = 0.05;
 
     const { invalidate } = useThree();
+    const animating = useRef(false);
 
-    useFrame(state => {
+    function keepAnimating() {
+        animating.current = true;
+        invalidate();
+    }
+
+    useFrame((state, delta) => {
+        // Nothing renders while the scene is idle, so the first delta afterwards covers the whole idle time.
+        // Count that frame as 1/60 s, and cap the rest so a hitch doesn't make the camera jump.
+        const seconds = animating.current ? Math.min(delta, 0.1) : 1/60;
+        animating.current = false;
+
+        const swapAlpha = lerpAlpha(swapSpeed, seconds);
+        const colorAlpha = lerpAlpha(colorLerpSpeed, seconds);
+
         if(screenSize === 'xs'){
             homeVec.set(1.05, 0.1, 7);
             aboutVec.set(25.5,1.25,13);
@@ -105,16 +125,16 @@ function LightsAndCamera({sceneNumber, galleryReady, screenSize, audioPlaying}){
         }
 
         if(audioPlaying){
-            musicLight.current.color = lerpColor(musicLight.current.color, colors[colorIdx], colorLerpSpeed);
-            colorTimer += 1/60;
+            musicLight.current.color = lerpColor(musicLight.current.color, colors[colorIdx], colorAlpha);
+            colorTimer += seconds;
             if(colorTimer >= colorSwapTime){
                 colorIdx + 1 === colors.length ? colorIdx = 0 : colorIdx += 1;
                 colorTimer = 0;
             }
-            invalidate();
+            keepAnimating();
         } else if (!isCloseColor(musicLight.current.color, gray, 0.05)){
-            musicLight.current.color = lerpColor(musicLight.current.color, gray, colorLerpSpeed);
-            invalidate();
+            musicLight.current.color = lerpColor(musicLight.current.color, gray, colorAlpha);
+            keepAnimating();
         }
 
         // Modify Art Camera depending on if pictures are loaded
@@ -124,24 +144,24 @@ function LightsAndCamera({sceneNumber, galleryReady, screenSize, audioPlaying}){
 
         // Handle Scene Change
         if (sceneNumber === 0 && !isClose(state.camera.position, homeVec, stopLerpThreshold)){
-            state.camera.position.lerp(homeVec, swapSpeed);
-            invalidate()
+            state.camera.position.lerp(homeVec, swapAlpha);
+            keepAnimating();
             
         } else if(sceneNumber === 1 && !isClose(state.camera.position, aboutVec, stopLerpThreshold)){
-            state.camera.position.lerp(aboutVec, swapSpeed);
-            invalidate()
+            state.camera.position.lerp(aboutVec, swapAlpha);
+            keepAnimating();
             
         } else if(sceneNumber === 2 && !isClose(state.camera.position, artVec, stopLerpThreshold)){
-            state.camera.position.lerp(artVec, swapSpeed);
-            invalidate()
+            state.camera.position.lerp(artVec, swapAlpha);
+            keepAnimating();
             
         } else if(sceneNumber === 3 && !isClose(state.camera.position, csVec, stopLerpThreshold)){
-            state.camera.position.lerp(csVec, swapSpeed);
-            invalidate()
+            state.camera.position.lerp(csVec, swapAlpha);
+            keepAnimating();
             
         } else if(sceneNumber === 4 && !isClose(state.camera.position, musicVec, stopLerpThreshold)){
-            state.camera.position.lerp(musicVec, swapSpeed);
-            invalidate()
+            state.camera.position.lerp(musicVec, swapAlpha);
+            keepAnimating();
             
         }
 

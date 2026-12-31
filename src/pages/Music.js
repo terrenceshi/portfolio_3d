@@ -24,6 +24,9 @@ function Music({setSceneNumber, audioPlaying, setAudioPlaying}) {
     setAudioPlaying(false)
     setReadyToPlay(true);
     setSceneNumber(4);
+
+    // Leaving the page removes the <audio> element, so stop the light animation too.
+    return () => setAudioPlaying(false);
   }, []);
 
   useEffect(() => {

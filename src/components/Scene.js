@@ -2,6 +2,7 @@ import { useRef } from 'react';
 
 import Model from "./Model.js"
 import LightsAndCamera from "./LightsAndCamera.js"
+import Preload from "./Preload.js"
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useFBX } from "@react-three/drei";
@@ -148,6 +149,8 @@ function Scene({sceneNumber, thumbnailsLoaded, screenSize, setCanvasLoaded, audi
                 pos = {[101.75,-1,2.75]}
                 rot = {[0, -Math.PI / 6 ,0]}
             />
+
+            <Preload />
 
         </Canvas>
     );

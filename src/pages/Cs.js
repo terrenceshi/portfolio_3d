@@ -60,6 +60,7 @@ function Cs({setSceneNumber}) {
         return (
           <Box
             key = {projectIdx} 
+            className = "blur-when-still"
             sx = {{
               position: "absolute",
               flexDirection: "column", 
@@ -67,7 +68,7 @@ function Cs({setSceneNumber}) {
               gap: 2,
               p: 4,
               pt: 3,
-              transition: "900ms",
+              transition: "opacity 900ms, transform 900ms, z-index 900ms",
               zIndex: projectIdx === activeIdx ? 1002 : 1001,
               display: 'flex',
               opacity: 

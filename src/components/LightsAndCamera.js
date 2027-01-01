@@ -143,27 +143,15 @@ function LightsAndCamera({sceneNumber, galleryReady, screenSize, audioPlaying}){
         }
 
         // Handle Scene Change
-        if (sceneNumber === 0 && !isClose(state.camera.position, homeVec, stopLerpThreshold)){
-            state.camera.position.lerp(homeVec, swapAlpha);
+        const targetVec = [homeVec, aboutVec, artVec, csVec, musicVec][sceneNumber];
+        const cameraMoving = !isClose(state.camera.position, targetVec, stopLerpThreshold);
+        if (cameraMoving){
+            state.camera.position.lerp(targetVec, swapAlpha);
             keepAnimating();
-            
-        } else if(sceneNumber === 1 && !isClose(state.camera.position, aboutVec, stopLerpThreshold)){
-            state.camera.position.lerp(aboutVec, swapAlpha);
-            keepAnimating();
-            
-        } else if(sceneNumber === 2 && !isClose(state.camera.position, artVec, stopLerpThreshold)){
-            state.camera.position.lerp(artVec, swapAlpha);
-            keepAnimating();
-            
-        } else if(sceneNumber === 3 && !isClose(state.camera.position, csVec, stopLerpThreshold)){
-            state.camera.position.lerp(csVec, swapAlpha);
-            keepAnimating();
-            
-        } else if(sceneNumber === 4 && !isClose(state.camera.position, musicVec, stopLerpThreshold)){
-            state.camera.position.lerp(musicVec, swapAlpha);
-            keepAnimating();
-            
         }
+
+        // index.css turns off background blurs while this is set. A class avoids re-rendering the whole app.
+        document.documentElement.classList.toggle('camera-moving', cameraMoving);
 
         return null;
     })
@@ -180,6 +168,10 @@ function LightsAndCamera({sceneNumber, galleryReady, screenSize, audioPlaying}){
                 castShadow
                 shadow-mapSize-height={512}
                 shadow-mapSize-width={512}
+                // Nothing that casts a shadow moves, so draw the shadows once instead of on every frame.
+                // Set shadow.needsUpdate to true again if that ever changes.
+                shadow-autoUpdate={false}
+                shadow-needsUpdate={true}
             />
             <pointLight
                 ref = {aboutLight}

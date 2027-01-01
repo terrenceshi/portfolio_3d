@@ -31,7 +31,7 @@ function Navbar ({atTop, setAtTop}) {
         borderRadius: 2,
         transition: "900ms",
         backgroundColor: atTop ? 'rgba(0,0,0,0.0)' : {xl: 'rgba(0,0,0,0.0)', lg: bg, md: bg, sm: bg},
-        backdropFilter: {xl: 'blur(20px) opacity(0)', lg: bgBlur, md: bgBlur, sm: bgBlur},
+        backdropFilter: atTop ? 'none' : {xl: 'none', lg: bgBlur, md: bgBlur, sm: bgBlur},
         width: atTop ? "100%" : {xl: "100%", lg: "100vw", md: "100vw", sm: "100vw"}
       }}>
         <IconButton

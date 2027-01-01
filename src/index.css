@@ -23,6 +23,11 @@ code {
   scrollbar-width: none;  /* Firefox */
 }
 
+/* Re-blurring the 3D scene on every frame is slow, so wait until the camera stops. Set in LightsAndCamera.js */
+.camera-moving .blur-when-still {
+  backdrop-filter: none !important;
+}
+
 @keyframes wait {
   0% { opacity: 0; }
   100% { opacity: 0; }

@@ -38,6 +38,7 @@ function Player({currentSong, setCurrentSong, audioPlaying, setAudioPlaying, mut
       style={{ transitionDelay: '1750ms' }}
     >
       <Paper 
+        className = "blur-when-still"
         elevation={0}
         sx = {{
           backgroundColor: 'rgba(0,0,0,0.4)',

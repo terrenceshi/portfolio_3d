@@ -3,8 +3,6 @@
 Classic victory lap documentation. 
 
 ## Backlog:
- - Should have boxes pop up on scroll (any page that requires scrolling should)
-    - Just need to be able to tell when box is in view. Could technically do something with y scroll value (cant necessarily make it a 1:1 useState though)
  - Add mobile swipe listener to swap between pages
  - Turn the 3D Head gif into a video. It's 24 MB, so its popup takes a while to load
  - Move off of create-react-app (react-scripts), as it isn't maintained anymore
@@ -161,6 +159,8 @@ Interestingly, you can use MUI styling with any div if you pass it into one of M
 Structurally, this is basically an image that opens a MUI dialog modal that includes a slider (images lined up horizontally but set that you only see one at a time) and description. 
 
 The thumbnail is the first image, unless ArtData.js has a separate "thumbnail" for it.
+
+The box pops up the first time you scroll to it. IntersectionObserver tells us when it's in view, so we don't need to track the scroll position.
 
 For loading the modal, we care about whether ALL images are loaded, so we count them and reset the count when the modal closes. 
 

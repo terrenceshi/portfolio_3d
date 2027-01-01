@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
@@ -20,6 +20,8 @@ function objectMap(object, mapFn) {
 }
 
 const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
+    const tile = useRef();
+    const [scrolledTo, setScrolledTo] = useState(false);
     const [thumbnailLoaded, setThumbnailLoaded] = useState(false);
     const [dialogImagesLoaded, setDialogImagesLoaded] = useState(false);
     const numDialogImagesDone = useRef(0);
@@ -47,6 +49,18 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
 
     const thumbnailSize = {lg: 300, md: 250, sm: 190, xs: 320};
 
+    // Pop the tile up the first time it's scrolled into view
+    useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                setScrolledTo(true);
+                observer.disconnect();
+            }
+        }, {threshold: 0.15});
+        observer.observe(tile.current);
+        return () => observer.disconnect();
+    }, []);
+
     // The gallery opens as soon as one thumbnail is done, and the rest fade in as they arrive.
     // Errors count as done, so a broken image can't keep the gallery hidden.
     function handleThumbnailDone() {
@@ -68,33 +82,42 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
     }
 
     return (
-        <Box sx = {{display: "flex", position: "relative"}}>
-            {!thumbnailLoaded && 
-                <Skeleton 
-                    variant="rectangular" 
-                    sx = {{position: "absolute", width: thumbnailSize, height: thumbnailSize}}
-                />
-            }
+        <Box ref = {tile}>
+            <Box sx = {{
+                display: "flex", 
+                position: "relative",
+                opacity: scrolledTo ? 1 : 0,
+                transform: scrolledTo ? "none" : "translateY(60px)",
+                transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
+                "@media (prefers-reduced-motion: reduce)": {transform: "none"}
+            }}>
+                {!thumbnailLoaded && 
+                    <Skeleton 
+                        variant="rectangular" 
+                        sx = {{position: "absolute", width: thumbnailSize, height: thumbnailSize}}
+                    />
+                }
 
-            <MuiImg 
-                src={artDict.thumbnail || artDict.images[0]} 
-                alt = {artDict.title} 
-                sx = {{
-                    width: thumbnailSize,
-                    height: thumbnailSize,
-                    objectFit: 'cover',
-                    cursor: "pointer",
-                    opacity: thumbnailLoaded ? 1 : 0,
-                    transition: "opacity 0.5s",
-                    "&:hover": {
-                        filter: "brightness(50%)",
-                        transition: "all 0.35s ease"
-                    }
-                }}
-                onClick={() => {setSliderX(0); setOpen(true)}}
-                onLoad={handleThumbnailDone}
-                onError={handleThumbnailDone}
-            />
+                <MuiImg 
+                    src={artDict.thumbnail || artDict.images[0]} 
+                    alt = {artDict.title} 
+                    sx = {{
+                        width: thumbnailSize,
+                        height: thumbnailSize,
+                        objectFit: 'cover',
+                        cursor: "pointer",
+                        opacity: thumbnailLoaded ? 1 : 0,
+                        transition: "opacity 0.5s",
+                        "&:hover": {
+                            filter: "brightness(50%)",
+                            transition: "all 0.35s ease"
+                        }
+                    }}
+                    onClick={() => {setSliderX(0); setOpen(true)}}
+                    onLoad={handleThumbnailDone}
+                    onError={handleThumbnailDone}
+                />
+            </Box>
 
             <Dialog
                 open={open}

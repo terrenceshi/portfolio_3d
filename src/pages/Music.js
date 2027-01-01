@@ -8,7 +8,6 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import PlayCircleIcon from '@mui/icons-material/PlayCircle';
 import PauseCircleIcon from '@mui/icons-material/PauseCircle';
-import Divider from '@mui/material/Divider';
 import Fade from '@mui/material/Fade';
 
 function Music({setSceneNumber, audioPlaying, setAudioPlaying}) {
@@ -112,7 +111,6 @@ function Music({setSceneNumber, audioPlaying, setAudioPlaying}) {
                   {song.title}
                 </Typography>
               </Box>
-              {idx !== MusicData.length - 1 ? <Divider/> : <div/>}
             </Box>
           ))}
         </Box>

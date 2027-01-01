@@ -29,20 +29,29 @@ function Music({setSceneNumber, audioPlaying, setAudioPlaying}) {
   }, []);
 
   useEffect(() => {
-    if(mute){
-      audioElem.current.volume = 0;
-    } else {
-      audioElem.current.volume = volume;
-    }
+    audioElem.current.muted = mute; // iPhones ignore volume, but not muted
+    audioElem.current.volume = volume;
+  }, [mute, volume]);
 
+  useEffect(() => {
     if(readyToPlay){
       if (audioPlaying) {
-        audioElem.current.play();
+        audioElem.current.play().catch(error => {
+          // AbortError only means the song was paused or changed before it started
+          if (error.name !== 'AbortError') {
+            setAudioPlaying(false);
+          }
+        });
       } else {
         audioElem.current.pause();
       }
     }
-  })
+  }, [audioPlaying, currentSong, readyToPlay, setAudioPlaying]);
+
+  // Media keys, headsets and the browser can also play or pause the song
+  function syncAudioPlaying() {
+    setAudioPlaying(!audioElem.current.paused);
+  }
 
   return (
     <Box sx = {{
@@ -57,6 +66,8 @@ function Music({setSceneNumber, audioPlaying, setAudioPlaying}) {
       <audio 
         src={currentSong.src}
         ref={audioElem}
+        onPlay={syncAudioPlaying}
+        onPause={syncAudioPlaying}
         onEnded={() => {
           setAudioPlaying(false); 
           setCurrentSong(MusicData[currentSong.index + 1 >= MusicData.length ? 0 : currentSong.index + 1]);

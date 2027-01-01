@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "./static/css/main.9acf7a27.css",
-    "main.js": "./static/js/main.5e5bb317.js",
+    "main.js": "./static/js/main.5d5a8cea.js",
     "static/media/transformation.gif": "./static/media/transformation.99453060f114a9cf06a9.gif",
     "static/media/stacy.mp3": "./static/media/stacy.5f85a046188c79332065.mp3",
     "static/media/pfp.png": "./static/media/pfp.80056f0971ea238d2f48.png",
@@ -58,6 +58,6 @@
   },
   "entrypoints": [
     "static/css/main.9acf7a27.css",
-    "static/js/main.5e5bb317.js"
+    "static/js/main.5d5a8cea.js"
   ]
 }

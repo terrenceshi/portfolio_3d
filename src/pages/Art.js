@@ -22,8 +22,10 @@ function Art({galleryReady, setGalleryReady, setSceneNumber, screenSize, windowD
   const gridGap = {lg: 3, md: 2, sm: 1, xs: 3};
 
   useEffect(() => {
-    setGalleryReady(false);
     setSceneNumber(2);
+
+    // Reset when leaving, not when opening: a thumbnail can finish loading before this effect runs
+    return () => setGalleryReady(false);
   }, []);
 
   return (

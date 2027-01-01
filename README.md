@@ -9,12 +9,10 @@ Classic victory lap documentation.
  - Should have boxes pop up on scroll (any page that requires scrolling should)
     - Just need to be able to tell when box is in view. Could technically do something with y scroll value (cant necessarily make it a 1:1 useState though)
  - Add mobile swipe listener to swap between pages
- - Improve laptop runtime
-   - Turn off anti aliasing?
-   - Reduce pixel ratio?
-   - Possibly reduce useFrame tick rate?
  - Refactor 100vw 100vh box
- - look up use of chromatic abberation for fun
+    - Would let the footer sit under the page content, instead of hiding it by page and window height (see App.js)
+ - Turn the 3D Head gif into a video. It's 24 MB, so its popup takes a while to load
+ - Move off of create-react-app (react-scripts), as it isn't maintained anymore
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -49,15 +47,21 @@ Classic victory lap documentation.
 
     4.3 [Footer.js](#footer)
 
-    4.4 [LightsAndCamera.js](#lightsandcamera)
+    4.4 [Scene.js](#scene)
 
-    4.5 [Model.js](#model)
+    4.5 [LightsAndCamera.js](#lightsandcamera)
 
-    4.6 [Navbar.js](#navbar)
+    4.6 [Model.js](#model)
 
-    4.7 [Player.js](#player)
+    4.7 [Navbar.js](#navbar)
 
-    4.8 [Scene.js](#scene)
+    4.8 [Player.js](#player)
+
+    4.9 [LofiEffects.js](#lofieffects)
+
+    4.10 [Preload.js](#preload)
+
+    4.11 [ErrorBoundary.js](#errorboundary)
 
 5. [Data](#data)
 
@@ -100,6 +104,8 @@ Like any other react app, everything runs through App.js. App.js handles
 
 App.js is composed of your navbar, which is at an absolute position near the top, a flexbox which contains the page-you're-on's data, a footer at absolute positionining near the bottom, and a fake landing page to show when the 3D environment isn't loaded yet. In my experience, the 3D environment loads really quickly with Github's servers (faster than downloading the banner images from the last website).
 
+The 3D scene is wrapped in a Suspense, so the fake landing page can show while models download, and an ErrorBoundary, so the site still works if the scene can't load.
+
 The main improvement here is that by having app.js handle all window resizing, the other files don't have to.
 
 My biggest mistake was putting the pages into a box with 100vw and 100vh (if you don't know, vw = % of width of window, vh = height). The issue is that because the footer and the navbar are not in that box, they must be a bigger zIndex than the box in order to not get blocked (the footer needs to be on top in order to be able to be hovered). This became an issue when the footer was blocking components in my CS page. 
@@ -118,7 +124,9 @@ About is pretty straightforward. It's a bunch of flexboxes set up together such 
 ### 3.2 Art.js <a name="art"></a>
 Well, I did manage to accomplish the data generative page. The page reads in ArtData.js, splits it into chunks of 3, and gives you back a bunch of flexbox rows of ArtBox.js's.
 
-I managed loading the same way I did in the previous website: using a simple lst variable and modifying + checking it on imageload. To be honest, it's slightly better than doing an Array.fill(useState()) in this situation, as you care more about if all images are loaded then if they are individually loaded. Thus, we would then have to check if all 13 useStates are true every time we want to modify our component's style, which will only grow as our data grows.
+The gallery opens as soon as one thumbnail is done (galleryReady), and the rest fade in as they load. It used to wait for all of them, which meant one big or broken image held up the whole page.
+
+galleryReady gets reset when you leave the page, not when you open it. Otherwise, an image that loads really fast can set it to true right before it's reset, and the gallery never shows.
 
 Art.js does have it's own footer, while app.js's footer's opacity becomes 0. I can hard code this in because I'll never not have a lot of art on this page. I did used to have a system in app.js where the page content was in a box with the footer. If you give the box a justifyContent or alignItem property of "space between", you could have the footer at the bottom of the box whenever the two box items didn't intersect and have them be separated only by padding if the page's content was bigger than the box. 
 
@@ -127,7 +135,7 @@ I ended up abandoning it, as I went through a bunch of different versions of how
 ### 3.3 Cs.js <a name="cs"></a>
 This one was the worst. And that is simply because I never had a clear idea on how I wanted this page to look. It was definitely a challenge to design the overlay and honestly, I would be down to just redo this one completely. 
 
-Here I used the Array.fill(useState()) method because I am fine with each image loading independently. 
+Each image loads independently, tracked by one useState dictionary (project index -> loaded). Do not use Array.fill(useState()) for this, as it fills the array with the same state, so one image loading counts for all of them. 
 
 I got this main gimmick from a youtube video:
 
@@ -135,7 +143,7 @@ https://www.youtube.com/watch?v=AVvSpROUvtk
 
 In essence, the main image and the left / right image have certain styles (opacity, zIndex, transform: translate, scale) and with the transition property, you can make it look like they're genuinely flipping around. This works with even 3+ entries, as excess entries are just not shown. There is some modulus math to compute which images get the various styles. 
 
-I wanted to give each entry a background with a blur filter. Because of this, the MUI fade transition would no longer work properly. The solution to this is to give the blur filter a fade animation directly. 
+I wanted to give each entry a background with a blur filter. Because of this, the MUI fade transition would no longer work properly. The solution to this is to give the blur filter a fade animation directly. The blur is also off while the camera moves (see LightsAndCamera.js). 
 
 ### 3.4 Landing.js <a name="landing"></a>
 Should've been super simple, but I ended up giving this one absolute positioning so that it would be between the Pig's arm and leg in as many window dimensions as possible. 
@@ -144,6 +152,10 @@ Should've been super simple, but I ended up giving this one absolute positioning
 This one turned out okay. It works the same way as the old one. Use states for song, whether a song is playing, and volume. I made the song useState a dictionary so I didn't have to make like 5 different useStates for every aspect of the song. 
 
 Because isPlaying became a variable shared with app.js and scene.js, I had to also add useState readyToPlay. Without it, the user can play a song, go to a different page, then come back and have the song play again. Because I did not want this behavior, in the useEffect (function called when page is rendered), I had to set isPlaying to false. However, this would then cause an error, as the audio source would want to play but also not want to play. Thus, I had to use readyToPlay as a buffer to avoid this error.
+
+isPlaying also gets set to false when you leave the page. Otherwise, the lights keep changing color and the 3D environment never stops rendering.
+
+Songs can be paused from outside the website too (media keys, headphones), so the audio element's onPlay and onPause update isPlaying.
 
 The rest of the page is just mapped out MusicData into tracks.
 
@@ -157,12 +169,13 @@ Interestingly, you can use MUI styling with any div if you pass it into one of M
 
 Structurally, this is basically an image that opens a MUI dialog modal that includes a slider (images lined up horizontally but set that you only see one at a time) and description. 
 
-For loading, I did the same thing I did in art.js, as we care more about whether ALL images are loaded.
+The thumbnail is the first image, unless ArtData.js has a separate "thumbnail" for it.
 
-The biggest challenge was trying to find image sizing such that you can get the most out of your window dimensions. I have everything influenced by one width variable (width of the image). It was a question of computing what that width should be. While, you could initially think to use vw, I had to also get height after the width, as I need it as a parameter to set how big the loading skeleton is. As vw and vh are different units, I had to start with pixels.
+For loading the modal, we care about whether ALL images are loaded, so we count them and reset the count when the modal closes. 
+
+The biggest challenge was trying to find image sizing such that you can get the most out of your window dimensions. I have everything influenced by one width variable (width of the image), in pixels, since the loading skeleton needs a height too.
+ - calcWidth takes a percentage of the window height, converts it to a width, then caps it to whatever room is left in the window
  - The objectMap function is so that we can calculate height from a dictionary of widths (eg: {sm: 40, xs: 20})
-
-I ended up manually calculating vw by doing a percentage * the width. Then, we calculate the height and figure out if the image fits in the container. If not, then we use a percentage * the height, which should be guaranteed to work as our calculation proved that height is the limiting factor (haven't thought of any edge cases that break this yet).
 
 ### 4.2 FakeLanding.js <a name="fakelanding"></a>
 This one I possibly could've created more robust-ly.
@@ -177,11 +190,9 @@ Before we can talk about LightsAndCamera, we need to talk about Scene.js.
 
 React Three Fiber basically lets you put in a Canvas component, which is your 3D environment and everything. We set the scene to take up the entire window so that it can be our background. We then placed 2 planes to create half a room as well as all our models in every scene. 
 
-Our two functions are simple enough:
- - RotatingBox: a rotating box. It rotates by setting its x rotation (maybe not x) proportional to the clock
- - Effects Composer: all our effects, which includes hue and saturation, brightness + contrast, and most importantly, Bloom. Bloom is what lets the planes that hit the light right look super shiny. The rest is just for yknow final touches.
+RotatingBox is the loading box for the art page. It rotates by setting its x rotation proportional to the clock.
 
-In order to make the website not completely crash lower spec devices, our canvas has frameloop="demand". Usually in video games (and in everytime useFrame() is called here), you have a tick rate, which is where commands are executed literally every second the game is open. However, since our 3D environment is really about just visiting certain scenes, we don't want to have any tick rate when nothing is happening. Things only happen when react useStates() get updated.
+In order to make the website not completely crash lower spec devices, our canvas has frameloop="demand". Usually in video games (and in everytime useFrame() is called here), you have a tick rate, which is where commands are executed literally every second the game is open. However, since our 3D environment is really about just visiting certain scenes, we don't want to have any tick rate when nothing is happening. Things only happen when react useStates() get updated. The one exception is the film grain, which renders 12 times a second (see LofiEffects.js).
 
 The works in tandem with invalidate = useThree(). Whenever we need tickrate (the box should rotate when its on screen), we call this function so that it'll rotate.
 
@@ -195,6 +206,12 @@ First off, we establish the vectors which our camera should move to for each pag
 Whenever the page (and thus scene) changes, the camera lerps to that page's associated vector. Lerp = slowly get value a to value b. Each tick, value a slowly gets to value b. However, value a converges to value b; it never reaches it.
 
 We want our 3D environment to have no tick rate, lerp towards it's new vector, and when it's close enough, have no tick rate again. That's what our isClose() function is for. 
+
+The lerp is based on time passed, not frames (lerpAlpha). Otherwise, the camera moves slower on slower computers. To change the camera speed, change swapSpeed.
+
+Two things here are just for performance:
+ - Shadows are only drawn once, as nothing that casts a shadow moves. If you ever animate a model, remove shadow-autoUpdate={false}.
+ - While the camera moves, the page gets a "camera-moving" class, which index.css uses to turn off the blur on anything with the "blur-when-still" class.
 
 For the music color rotation, we have a few different preset colors. If audioPlaying becomes true, our default gray color will lerp towards a random color. Each color has about one second before our light lerps to the next color. 
 
@@ -223,10 +240,30 @@ Not too much to say. I pretty much implemented this the same as last website, bu
 
 I did learn that you could declare css for separate classes in the sx component here, whether it be hovering the current div or a predefined mui class already in the div.
 
+Mute uses the audio element's muted property instead of setting volume to 0, as iPhones don't let websites change volume. This also means the volume slider does nothing on iPhones.
+
+### 4.9 LofiEffects.js <a name="lofieffects"></a>
+Makes the 3D environment look like a PS1 game. It also runs better, as there's way less pixels to draw.
+
+The chunky pixels come from Scene.js, which renders at a third of the resolution and scales it up without smoothing. Everything else is an effect on top:
+ - Chromatic aberration: splits red and blue near the edges of the screen
+ - Tone mapping: keeps the original colors, as three.js skips this when you use effects
+ - Grain and dither: custom shader for film grain and fewer colors. The dots (dithering) hide the harsh lines you'd get between colors
+
+All the settings are at the top of the file.
+
+### 4.10 Preload.js <a name="preload"></a>
+three.js only sets up a model the first time it's on screen, which made the first visit to each page freeze for a bit. This draws every model once on startup, a few at a time, so it's already done by the time you switch pages.
+
+Not to be confused with drei's Preload, which does it all at once and froze startup for about 2 seconds.
+
+### 4.11 ErrorBoundary.js <a name="errorboundary"></a>
+If anything inside of it crashes, it shows nothing instead of taking down the whole website. While running npm start, React will still show its own error screen on top.
+
 ## 5. Data <a name="data"></a>
 All the data is pretty straightforward. If this were a dynamic and robust app, this data would probably be held in a database and queried through a backend. 
 
-ArtData stores height and width, as having javascript find that information for you is a much bigger pain than it should be.
+ArtData stores height and width, as having javascript find that information for you is a much bigger pain than it should be. You can also add a "thumbnail" if the first image is too big, like a gif.
 
 MusicData has an index for every entry, which while you could programatically find, makes it easier on your computation speed at the cost of storage space.
 

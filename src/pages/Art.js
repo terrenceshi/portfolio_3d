@@ -2,11 +2,10 @@ import { useEffect } from 'react';
 
 import ArtData from '../data/ArtData.js';
 import ArtBox from '../components/Artbox.js';
-import Footer from "../components/Footer.js"
 import Box from '@mui/material/Box';
 import Fade from '@mui/material/Fade';
 
-function Art({galleryReady, setGalleryReady, setSceneNumber, screenSize, windowDimensions}) {
+function Art({galleryReady, setGalleryReady, setSceneNumber, windowDimensions}) {
   const artDataChunks = ArtData.reduce((resultArray, item, index) => { 
     const chunkIndex = Math.floor(index/3)
   
@@ -34,44 +33,32 @@ function Art({galleryReady, setGalleryReady, setSceneNumber, screenSize, windowD
       timeout={{ enter: 1500 }}
       style={{ transitionDelay: '2000ms' }}
     >
-      <Box>
-        <Box sx = {{
-          display: galleryReady ? 'flex': 'none', 
-          flexDirection: "column", 
-          gap: gridGap,
-          pt: "12.5vh",
-          pb: 14
-          }}
-        >
-          {artDataChunks.map((lst, chunkIdx) => (
-            <Box 
-              key = {chunkIdx}
-              sx = {{
-                display: 'flex', 
-                flexDirection: {sm: 'row', xs: 'column'}, 
-                gap: gridGap
-            }}>
-              {lst.map((dict, rowIdx)=> (
-                <ArtBox 
-                  key = {rowIdx}
-                  artDict = {dict} 
-                  setGalleryReady = {setGalleryReady}
-                  windowDimensions = {windowDimensions}
-                />
-              ))}
-            </Box>
-          ))}
-        </Box>
-
-        <Box sx = {{
-          pb: 10,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center"
-        }}>
-          <Footer screenSize = {screenSize}/>
-        </Box>
-
+      <Box sx = {{
+        display: galleryReady ? 'flex': 'none', 
+        flexDirection: "column", 
+        gap: gridGap,
+        pt: "12.5vh",
+        pb: 10
+        }}
+      >
+        {artDataChunks.map((lst, chunkIdx) => (
+          <Box 
+            key = {chunkIdx}
+            sx = {{
+              display: 'flex', 
+              flexDirection: {sm: 'row', xs: 'column'}, 
+              gap: gridGap
+          }}>
+            {lst.map((dict, rowIdx)=> (
+              <ArtBox 
+                key = {rowIdx}
+                artDict = {dict} 
+                setGalleryReady = {setGalleryReady}
+                windowDimensions = {windowDimensions}
+              />
+            ))}
+          </Box>
+        ))}
       </Box>
     </Fade>
     

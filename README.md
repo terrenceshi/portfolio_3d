@@ -3,14 +3,9 @@
 Classic victory lap documentation. 
 
 ## Backlog:
- - Try to fix navbar blur transition
-    - Not actually difficult, just have to overlay navbar on top of background with blur that fades in and out whenever needed
-    - Could also see if animating blur box opacity would work
  - Should have boxes pop up on scroll (any page that requires scrolling should)
     - Just need to be able to tell when box is in view. Could technically do something with y scroll value (cant necessarily make it a 1:1 useState though)
  - Add mobile swipe listener to swap between pages
- - Refactor 100vw 100vh box
-    - Would let the footer sit under the page content, instead of hiding it by page and window height (see App.js)
  - Turn the 3D Head gif into a video. It's 24 MB, so its popup takes a while to load
  - Move off of create-react-app (react-scripts), as it isn't maintained anymore
 
@@ -102,15 +97,15 @@ Like any other react app, everything runs through App.js. App.js handles
  - Changing the 3D environment scene on page switches
  - Keeping track of when you've scrolled through the page
 
-App.js is composed of your navbar, which is at an absolute position near the top, a flexbox which contains the page-you're-on's data, a footer at absolute positionining near the bottom, and a fake landing page to show when the 3D environment isn't loaded yet. In my experience, the 3D environment loads really quickly with Github's servers (faster than downloading the banner images from the last website).
+App.js is composed of your navbar, which is at an absolute position near the top, a flexbox which contains the page-you're-on's data and the footer, and a fake landing page to show when the 3D environment isn't loaded yet. In my experience, the 3D environment loads really quickly with Github's servers (faster than downloading the banner images from the last website).
 
 The 3D scene is wrapped in a Suspense, so the fake landing page can show while models download, and an ErrorBoundary, so the site still works if the scene can't load.
 
 The main improvement here is that by having app.js handle all window resizing, the other files don't have to.
 
-My biggest mistake was putting the pages into a box with 100vw and 100vh (if you don't know, vw = % of width of window, vh = height). The issue is that because the footer and the navbar are not in that box, they must be a bigger zIndex than the box in order to not get blocked (the footer needs to be on top in order to be able to be hovered). This became an issue when the footer was blocking components in my CS page. 
+The page and footer share a flexbox as tall as the window, with justifyContent: "space-between". The footer sits at the bottom of the window, or below the page's content if that's taller. Music is the only page without it, as the player is there instead.
 
-I did do this to help center certain divs, as maybe a container as wide as the window and centering its objects equates to centering an object on your screen. I'll just need a new reliable way to do this without making the div as wide as the screen.
+For this to work, a page's content needs to take up space, so avoid absolute positioning. Landing.js still uses it, so it has to save space for its text by hand.
 
 ### 2.2 Index.css <a name="index"></a>
 I've grown to dislike having css files, as separating the element and it's styling forces me to have to swap between files while debugging. Additionally, using sx or even inline styling makes it easier to have your styling be dynamic. I've tried to not use a single css file, but some exceptions had to have been made.
@@ -128,10 +123,6 @@ The gallery opens as soon as one thumbnail is done (galleryReady), and the rest 
 
 galleryReady gets reset when you leave the page, not when you open it. Otherwise, an image that loads really fast can set it to true right before it's reset, and the gallery never shows.
 
-Art.js does have it's own footer, while app.js's footer's opacity becomes 0. I can hard code this in because I'll never not have a lot of art on this page. I did used to have a system in app.js where the page content was in a box with the footer. If you give the box a justifyContent or alignItem property of "space between", you could have the footer at the bottom of the box whenever the two box items didn't intersect and have them be separated only by padding if the page's content was bigger than the box. 
-
-I ended up abandoning it, as I went through a bunch of different versions of how I wanted the site to operate, but that system might be one of the best I had. If I wanted the page to be robust and be good even with little data, I should go back to that system.
-
 ### 3.3 Cs.js <a name="cs"></a>
 This one was the worst. And that is simply because I never had a clear idea on how I wanted this page to look. It was definitely a challenge to design the overlay and honestly, I would be down to just redo this one completely. 
 
@@ -141,7 +132,7 @@ I got this main gimmick from a youtube video:
 
 https://www.youtube.com/watch?v=AVvSpROUvtk
 
-In essence, the main image and the left / right image have certain styles (opacity, zIndex, transform: translate, scale) and with the transition property, you can make it look like they're genuinely flipping around. This works with even 3+ entries, as excess entries are just not shown. There is some modulus math to compute which images get the various styles. 
+In essence, the main image and the left / right image have certain styles (opacity, zIndex, transform: translate, scale) and with the transition property, you can make it look like they're genuinely flipping around. This works with even 3+ entries, as excess entries are just not shown. There is some modulus math to compute which images get the various styles. All the entries are in the same grid cell, so they can overlap but still take up space (for the footer). 
 
 I wanted to give each entry a background with a blur filter. Because of this, the MUI fade transition would no longer work properly. The solution to this is to give the blur filter a fade animation directly. The blur is also off while the camera moves (see LightsAndCamera.js). 
 
@@ -231,9 +222,9 @@ However, for some really weird reason, my deployed website DID NOT like the comp
 ### 4.7 Navbar.js <a name="navbar"></a>
 I've iterated on some random navbar code I got about a year ago like three or four times now. This iteration is definitely the best in that it has the best buttons. Every button will work 100% of the time. I think in the previous code, the links would not wrap around the whole component, giving you parts of the button that'll not go to the link. This was prevalent in the mobile hamburger, which is terrible, as precision clicking is not synergistic with finger tapping. 
 
-I made the navbar extend to full window width and have a swanky blur background whenever you were below a certain width threshold and not at the top (mainly so the navbar can cover scrolling parts like art.js better).
+I gave the navbar a swanky blur background whenever you were below a certain width threshold and not at the top (mainly so the navbar can cover scrolling parts like art.js better).
 
-There is one bug where the blur background does not animate well when going from no blur background to blur background. This is more so the fault of whoever codes css stuff. However, there is a solution in just making the background a separate container and making it just fade-in when it's needed.
+Blurs don't animate well, so the background is a separate box behind the buttons that fades in and out with opacity.
 
 ### 4.8 Player.js <a name="player"></a>
 Not too much to say. I pretty much implemented this the same as last website, but just with better box formation. I gave it a blur background so it has to have a separate fade component from everything else in music.js.

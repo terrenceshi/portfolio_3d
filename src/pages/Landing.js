@@ -14,7 +14,8 @@ function Landing({setSceneNumber}) {
       timeout={{ enter: 1500 }}
       style={{ transitionDelay: '1750ms' }}
     >
-      <Box>
+      {/* The text is absolute, so save space for it to keep the footer below it on short screens */}
+      <Box sx = {{flexShrink: 0, height: "calc(41.5vh + 110px)"}}>
         <Box sx = {{
           display: 'flex', 
           flexDirection: "column", 

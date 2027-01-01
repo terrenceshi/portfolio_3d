@@ -1,4 +1,4 @@
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
 import Navbar from "./components/Navbar.js"
@@ -58,6 +58,8 @@ function App() {
   const [ audioPlaying, setAudioPlaying ] = useState(false);
   const [windowDimensions, setWindowDimensions] = useState(getWindowDimensions());
 
+  const pageBox = useRef();
+
   const theme = useTheme();
 
   function handleResize() {
@@ -83,8 +85,10 @@ function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // The footer would cover the content of the About and CS pages on short screens
-  const hideFooter = sceneNumber === 4 || (sceneNumber === 2 && galleryReady) || (sceneNumber === 1 && windowDimensions.height < 480) || (sceneNumber === 3 && windowDimensions.height < 650);
+  // Start every page at the top
+  useEffect(() => {
+    pageBox.current.scrollTop = 0;
+  }, [sceneNumber]);
 
   return (
     <div className = "App">
@@ -116,7 +120,9 @@ function App() {
               </Suspense>
             </ErrorBoundary>
 
+            {/* The page, with the footer at the bottom of the window or below the content, whichever is lower */}
             <Box 
+              ref = {pageBox}
               onScroll={(e) => {
                 if(e.currentTarget.scrollTop !== 0){
                   setAtTop(false);
@@ -127,9 +133,10 @@ function App() {
               sx = {{
                 zIndex: 1001, 
                 position: "relative",
+                overflowX: "hidden",
                 overflowY: "scroll",
                 display: "flex", 
-                width: "100vw",
+                width: "100%",
                 height: "100vh",
                 alignItems: "center",
                 justifyContent: 'space-between',
@@ -143,7 +150,6 @@ function App() {
                     galleryReady = {galleryReady}
                     setGalleryReady = {setGalleryReady} 
                     setSceneNumber={setSceneNumber}
-                    screenSize = {screenSize}
                     windowDimensions = {windowDimensions}
                   />
                 } />
@@ -156,21 +162,16 @@ function App() {
                   />} 
                 />
               </Routes>
-            </Box>
 
-            <Box sx = {{
-              display: 'flex',
-              pb: 10,
-              opacity: hideFooter ? 0 : 1,
-              transition: "opacity 900ms",
-              position: "absolute",
-              bottom: 0,
-              zIndex: hideFooter ? 0 : 1001,
-              width: "100vw",
-              flexDirection: "column",
-              alignItems: "center"
-            }}>
-              <Footer screenSize = {screenSize}/>
+              {/* Music has the player there instead. The key makes the footer fade back in below the art gallery */}
+              {sceneNumber !== 4 &&
+                <Box 
+                  key = {sceneNumber === 2 && galleryReady ? "gallery" : "page"}
+                  sx = {{pt: 4, pb: 10, flexShrink: 0, animation: "fadeIn 900ms"}}
+                >
+                  <Footer screenSize = {screenSize}/>
+                </Box>
+              }
             </Box>
 
           </Box>

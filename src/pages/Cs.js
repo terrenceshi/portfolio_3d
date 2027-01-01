@@ -48,10 +48,12 @@ function Cs({setSceneNumber}) {
   
   return (
     <Box sx = {{
-      display: "flex",
-      justifyContent: "center", 
-      pt: {sm: "12.5vh", xs: "20vh"},
-      pl: {lg: "40vw", md: "32vw", sm: "32vw", xs: "0vw"}
+      // All cards share one grid cell, so they overlap but still push the footer below the tallest one
+      display: "grid",
+      alignItems: "start",
+      position: "relative",
+      left: {lg: "20vw", md: "16vw", sm: "16vw", xs: 0},
+      pt: {sm: "12.5vh", xs: "20vh"}
     }}>
       {CsData.map((project, projectIdx) => {
         const indexLeft = mod(activeIdx - 1, CsData.length);
@@ -62,7 +64,7 @@ function Cs({setSceneNumber}) {
             key = {projectIdx} 
             className = "blur-when-still"
             sx = {{
-              position: "absolute",
+              gridArea: "1 / 1",
               flexDirection: "column", 
               width: { lg: 500, md: 500, sm: 380, xs: 270 },
               gap: 2,

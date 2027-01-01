@@ -16,9 +16,6 @@ const pages = ['About', 'Art','CS','Music'];
 function Navbar ({atTop, setAtTop}) {
   const [anchorEl, setAnchorEl] = useState(null);
 
-  const bg = 'rgba(0,0,0,0.4)';
-  const bgBlur = 'blur(20px) opacity(1)';
-
   return (
     <Box>
       <Box sx = {{
@@ -27,13 +24,25 @@ function Navbar ({atTop, setAtTop}) {
         p: 2,
         pt: 3,
         flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: 2,
-        transition: "900ms",
-        backgroundColor: atTop ? 'rgba(0,0,0,0.0)' : {xl: 'rgba(0,0,0,0.0)', lg: bg, md: bg, sm: bg},
-        backdropFilter: atTop ? 'none' : {xl: 'none', lg: bgBlur, md: bgBlur, sm: bgBlur},
-        width: atTop ? "100%" : {xl: "100%", lg: "100vw", md: "100vw", sm: "100vw"}
+        alignItems: 'center'
       }}>
+        {/* Blurs don't animate well, so fade a separate background layer instead */}
+        <Box sx = {{
+          display: {xl: 'none', sm: 'block'},
+          position: "absolute",
+          top: 0,
+          left: 0,
+          bottom: 0,
+          width: "100vw",
+          zIndex: -1,
+          pointerEvents: "none",
+          borderRadius: 2,
+          backgroundColor: 'rgba(0,0,0,0.4)',
+          backdropFilter: 'blur(20px)',
+          opacity: atTop ? 0 : 1,
+          transition: "opacity 900ms"
+        }}/>
+
         <IconButton
           component = {Link}
           onClick = {() => setAtTop(true)}

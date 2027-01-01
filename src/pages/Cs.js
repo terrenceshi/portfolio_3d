@@ -19,7 +19,7 @@ const MuiImg = styled("img")({});
 function Cs({setSceneNumber}) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [firstLoad, setFirstLoad] = useState(true);
-  var loadLst = new Array(CsData.length).fill(useState(false));
+  const [loadedImages, setLoadedImages] = useState({}); // project index -> true
 
   const mod = (n, m) => {
     let result = n % m;
@@ -105,13 +105,13 @@ function Cs({setSceneNumber}) {
 
             <div style={{flexDirection:'row'}}>
               <Fade 
-                in={loadLst[projectIdx][0]}
+                in={Boolean(loadedImages[projectIdx])}
                 timeout={{ enter: 1500 }}
               >
                 <MuiImg
                   src = {project.image} 
                   onLoad = {() => {
-                    loadLst[projectIdx][1](true)
+                    setLoadedImages(loaded => ({...loaded, [projectIdx]: true}))
                   }}
                   sx = {{
                     width: 150, 
@@ -119,7 +119,7 @@ function Cs({setSceneNumber}) {
                     pl: 2,
                     pb: 2,
                     float: "right",
-                    display: loadLst[projectIdx][0] ? {md: 'block', sm: 'none', xs: 'none'} : "none"
+                    display: loadedImages[projectIdx] ? {md: 'block', sm: 'none', xs: 'none'} : "none"
                 }}/>
               </Fade>
 
@@ -129,7 +129,7 @@ function Cs({setSceneNumber}) {
                 ml: 2,
                 mb: 2,
                 float: "right",
-                display: loadLst[projectIdx][0] ? "none" : {md: 'block', sm: 'none', xs: 'none'}
+                display: loadedImages[projectIdx] ? "none" : {md: 'block', sm: 'none', xs: 'none'}
               }}/>
 
               {project.description.map((text, textIdx) => (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
@@ -9,8 +9,6 @@ import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 import Skeleton from '@mui/material/Skeleton';
 import Fade from '@mui/material/Fade';
 import { styled } from '@mui/material';
-
-var numArtLoaded = 0;
 
 const MuiImg = styled("img")({});
 
@@ -23,20 +21,29 @@ function objectMap(object, mapFn) {
 
 const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
     const [thumbnailLoaded, setThumbnailLoaded] = useState(false);
-    const [artLoaded, setArtLoaded] = useState(false);
+    const [dialogImagesLoaded, setDialogImagesLoaded] = useState(false);
+    const numDialogImagesDone = useRef(0);
     const [open, setOpen] = useState(false);
     const [sliderX, setSliderX] = useState(0);
     
     let imgLst = artDict.images;
     let maxSliderX = (artDict.images.length - 1) * -100;
 
-    function calcWidth(percent) {
+    const dialogMargin = 64;
+    const dialogTextWidth = 300; // next to the image on md and up, below it on smaller screens
+
+    function calcWidth(percent, usedWidth) {
         var height = windowDimensions.height * percent;
         var width = height * (artDict.width / artDict.height);
-        return width;
+        return Math.min(width, windowDimensions.width - usedWidth);
     }
 
-    const dialogImgSize = {lg: calcWidth(0.7), md: calcWidth(0.55), sm: calcWidth(0.55), xs: calcWidth(0.4)};
+    const dialogImgSize = {
+        lg: calcWidth(0.7, dialogMargin + dialogTextWidth), 
+        md: calcWidth(0.55, dialogMargin + dialogTextWidth), 
+        sm: calcWidth(0.55, dialogMargin), 
+        xs: calcWidth(0.4, dialogMargin)
+    };
 
     const thumbnailSize = {lg: 300, md: 250, sm: 190, xs: 320};
 
@@ -45,6 +52,19 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
     function handleThumbnailDone() {
         setThumbnailLoaded(true);
         setGalleryReady(true);
+    }
+
+    function handleDialogImageDone() {
+        numDialogImagesDone.current += 1;
+        if(numDialogImagesDone.current >= imgLst.length){
+            setDialogImagesLoaded(true);
+        }
+    }
+
+    // The dialog's images are removed once it has closed, so they load again next time
+    function handleDialogClosed() {
+        numDialogImagesDone.current = 0;
+        setDialogImagesLoaded(false);
     }
 
     return (
@@ -71,7 +91,7 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
                         transition: "all 0.35s ease"
                     }
                 }}
-                onClick={() => {setSliderX(0); setArtLoaded(false); setOpen(true)}}
+                onClick={() => {setSliderX(0); setOpen(true)}}
                 onLoad={handleThumbnailDone}
                 onError={handleThumbnailDone}
             />
@@ -79,6 +99,7 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
             <Dialog
                 open={open}
                 onClose={() => {setOpen(false)}}
+                TransitionProps = {{onExited: handleDialogClosed}}
                 maxWidth = {false}
             >
                 <Box sx = {{
@@ -86,11 +107,11 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
                     flexDirection: {md: "row", sm: 'column', xs: 'column'}
                 }}>
                     <Fade 
-                    in={artLoaded}
+                    in={dialogImagesLoaded}
                     timeout={{ enter: 1500 }}
                     >
                         <Box sx = {{
-                            display: artLoaded ? "flex" : "none",
+                            display: dialogImagesLoaded ? "flex" : "none",
                             flexDirection: "row",
                             gap: 0,
                             width: dialogImgSize,
@@ -101,12 +122,8 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
                                     <MuiImg 
                                         src = {imgSrc} 
                                         key = {index}
-                                        onLoad = {() => {
-                                            numArtLoaded += 1;
-                                            if(numArtLoaded >= imgLst.length){
-                                                setArtLoaded(true);
-                                            }
-                                        }}
+                                        onLoad = {handleDialogImageDone}
+                                        onError = {handleDialogImageDone}
                                         sx = {{
                                             minWidth: dialogImgSize,
                                             objectFit: 'cover',
@@ -120,7 +137,7 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
                         </Box>
                     </Fade>
                     <Box sx = {{
-                        display: artLoaded ? "none" : "flex"
+                        display: dialogImagesLoaded ? "none" : "flex"
                     }}>
                         <Skeleton 
                             variant="rectangular" 
@@ -137,7 +154,7 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
                         flexDirection: "column", 
                         p: {md: 4, sm: 3, xs: 2},
                         pt: {md: 3, sm: 2, xs: 1},
-                        width: {md: 300, sm: "100%", xs: "100%"}, 
+                        width: {md: dialogTextWidth, sm: "100%", xs: "100%"}, 
                         justifyContent: 'space-between',
                         gap: 1
                     }}>
@@ -168,14 +185,14 @@ const ArtBox = ({ artDict, setGalleryReady, windowDimensions }) => {
                         }}>
                             <IconButton 
                                 onClick={() => setSliderX(sliderX + 100)}
-                                disabled={sliderX === 0 || !artLoaded}
+                                disabled={sliderX === 0 || !dialogImagesLoaded}
                             >
                                 <ArrowLeftIcon/>
                             </IconButton>
                             
                             <IconButton
                                 onClick={() => setSliderX(sliderX - 100)}
-                                disabled = {sliderX === maxSliderX || !artLoaded}
+                                disabled = {sliderX === maxSliderX || !dialogImagesLoaded}
                             >
                                 <ArrowRightIcon/>
                             </IconButton>

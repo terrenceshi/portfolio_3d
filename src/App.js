@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
 import Navbar from "./components/Navbar.js"
 import Footer from "./components/Footer.js"
 import Scene from "./components/Scene.js"
+import ErrorBoundary from "./components/ErrorBoundary.js"
 import FakeLanding from "./components/FakeLanding.js"
 import Landing from "./pages/Landing.js"
 import About from "./pages/About.js"
@@ -82,6 +83,9 @@ function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // The footer would cover the content of the About and CS pages on short screens
+  const hideFooter = sceneNumber === 4 || (sceneNumber === 2 && galleryReady) || (sceneNumber === 1 && windowDimensions.height < 480) || (sceneNumber === 3 && windowDimensions.height < 650);
+
   return (
     <div className = "App">
       <ThemeProvider theme={windowDimensions.height <= 770 ? smallFontTheme : bigFontTheme}>
@@ -99,13 +103,18 @@ function App() {
               />
             </Box>
 
-            <Scene 
-              sceneNumber = {sceneNumber}
-              galleryReady = {galleryReady}
-              screenSize = {screenSize}
-              setCanvasLoaded = {setCanvasLoaded}
-              audioPlaying={audioPlaying}
-            />
+            {/* If the 3D scene can't load, show the page without it */}
+            <ErrorBoundary onError = {() => setCanvasLoaded(true)}>
+              <Suspense fallback = {null}>
+                <Scene 
+                  sceneNumber = {sceneNumber}
+                  galleryReady = {galleryReady}
+                  screenSize = {screenSize}
+                  setCanvasLoaded = {setCanvasLoaded}
+                  audioPlaying={audioPlaying}
+                />
+              </Suspense>
+            </ErrorBoundary>
 
             <Box 
               onScroll={(e) => {
@@ -152,11 +161,11 @@ function App() {
             <Box sx = {{
               display: 'flex',
               pb: 10,
-              opacity: sceneNumber === 4 || (sceneNumber === 2 && galleryReady) || (sceneNumber === 3 && windowDimensions.height < 650) ? 0 : 1,
+              opacity: hideFooter ? 0 : 1,
               transition: "opacity 900ms",
               position: "absolute",
               bottom: 0,
-              zIndex: sceneNumber === 4 || (sceneNumber === 2 && galleryReady) || (sceneNumber === 3 && windowDimensions.height < 650) ? 0 : 1001,
+              zIndex: hideFooter ? 0 : 1001,
               width: "100vw",
               flexDirection: "column",
               alignItems: "center"

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { useThree } from '@react-three/fiber'
+import * as THREE from 'three'
 
 const frameBudget = 12; // ms of work per frame before letting the browser breathe
 
@@ -20,13 +21,18 @@ function Preload() {
             }
         });
 
+        // LofiEffects draws the scene off-screen first, which needs different shaders than drawing to the page
+        const target = new THREE.WebGLRenderTarget(1, 1);
+
         let frame;
         function step() {
             const start = performance.now();
             while (meshes.length && performance.now() - start < frameBudget) {
                 const mesh = meshes.pop();
                 mesh.frustumCulled = false;
+                gl.setRenderTarget(target);
                 gl.render(scene, camera);
+                gl.setRenderTarget(null);
                 mesh.frustumCulled = true;
             }
             if (meshes.length) {
@@ -35,7 +41,10 @@ function Preload() {
         }
         frame = requestAnimationFrame(step);
 
-        return () => cancelAnimationFrame(frame);
+        return () => {
+            cancelAnimationFrame(frame);
+            target.dispose();
+        };
     }, [gl, scene, camera]);
 
     return null;

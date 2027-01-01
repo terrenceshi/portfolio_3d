@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import Model from "./Model.js"
 import LightsAndCamera from "./LightsAndCamera.js"
 import Preload from "./Preload.js"
+import LofiEffects, { resolution } from "./LofiEffects.js"
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useFBX } from "@react-three/drei";
@@ -67,9 +68,11 @@ function Scene({sceneNumber, galleryReady, screenSize, setCanvasLoaded, audioPla
 
     return (
         <Canvas 
-            style = {{height: "100vh", background: "#171717", zIndex: -100, position: "absolute"}}
+            style = {{height: "100vh", background: "#171717", zIndex: -100, position: "absolute", imageRendering: "pixelated"}}
             camera = {{position: [0,0.25,5]}}
             shadows
+            dpr = {resolution}
+            gl = {{antialias: false}}
             frameloop='demand'
             onCreated={(state) => {
                 setCanvasLoaded(true);
@@ -151,6 +154,8 @@ function Scene({sceneNumber, galleryReady, screenSize, setCanvasLoaded, audioPla
             />
 
             <Preload />
+
+            <LofiEffects />
 
         </Canvas>
     );
